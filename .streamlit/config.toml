@@ -1,0 +1,12 @@
+# Streamlit settings for the deployed app.
+
+[client]
+# Visitors see a generic message instead of tracebacks (which reveal file
+# paths and code); full details still go to the server log.
+showErrorDetails = "none"
+# Hide developer options (rerun, clear cache, deploy) from visitors.
+toolbarMode = "viewer"
+
+[browser]
+# Don't send Streamlit's own usage statistics from the server.
+gatherUsageStats = false
