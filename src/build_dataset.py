@@ -3,30 +3,35 @@
 import geopandas as gpd
 import pandas as pd
 
+from src.amenities import count_amenities, fetch_amenities
 from src.commute import distance_to_campus
 from src.config import AREAS_PATH
 from src.crime import crime_rate, load_crimes
+from src.deprivation import load_deprivation
 from src.load_boundaries import load_boundaries
 from src.population import load_population
 
 
 def build_dataset() -> gpd.GeoDataFrame:
-    """Return the study-area LSOAs with population, crime and commute features."""
+    """Return the study-area LSOAs with one column per feature."""
     lsoas = load_boundaries()
 
-    # Population covers all of England and Wales; keep the study area only.
+    # Population and deprivation are national tables; keep the study area only.
     population = load_population()
     population = population[population["lsoa_code"].isin(lsoas["lsoa_code"])]
     _check_coverage(lsoas, population, "population")
 
+    deprivation = load_deprivation()
+    deprivation = deprivation[deprivation["lsoa_code"].isin(lsoas["lsoa_code"])]
+    _check_coverage(lsoas, deprivation, "deprivation")
+
     crime = crime_rate(load_crimes(), population)
     commute = distance_to_campus(lsoas)
+    amenities = count_amenities(lsoas, fetch_amenities(lsoas))
 
-    areas = (
-        lsoas.merge(population, on="lsoa_code", how="left")
-        .merge(crime, on="lsoa_code", how="left")
-        .merge(commute, on="lsoa_code", how="left")
-    )
+    areas = lsoas
+    for feature in (population, crime, commute, deprivation, amenities):
+        areas = areas.merge(feature, on="lsoa_code", how="left")
     assert areas["lsoa_code"].is_unique, "Join produced duplicate LSOAs"
     return areas
 

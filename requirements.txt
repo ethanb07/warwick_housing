@@ -75,3 +75,6 @@ watchdog==7.1.1
 wcwidth==0.9.5
 websockets==17.4
 xyzservices==2026.9.1
+openpyxl==3.1.5
+osmnx==2.1.2
+pytest==9.2.0
