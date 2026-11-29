@@ -35,6 +35,7 @@ from src.config import (  # noqa: E402
     CYCLE_SPEED_KMH,
     WALK_SPEED_KMH,
 )
+from src.data_files import ensure_data_files  # noqa: E402
 from src.listings import listing_links  # noqa: E402
 from src.scoring import score_areas  # noqa: E402
 
@@ -75,6 +76,24 @@ averaged using your weights and shown as a score out of 100.
 - **A score is a comparison, not a grade.** 100 means "best here for your
   weights", not "perfect".
 """
+
+
+DATA_CREDITS = """
+- Crime: [police.uk](https://data.police.uk), Open Government Licence (OGL).
+- Boundaries and population: Office for National Statistics, OGL. Contains OS
+  data © Crown copyright and database right.
+- Deprivation: English Indices of Deprivation 2025, MHCLG, OGL.
+- Neighbourhood names: House of Commons Library MSOA Names, OGL.
+- Amenities, streets and paths: © OpenStreetMap contributors, ODbL.
+- Postcode districts: [postcodes.io](https://postcodes.io); contains Royal Mail
+  and OS data © Crown copyright and database right.
+"""
+
+
+@st.cache_resource(show_spinner="Fetching data...")
+def data_ready() -> None:
+    """On a fresh deployment, download the data files once per server process."""
+    ensure_data_files()
 
 
 @st.cache_data
@@ -153,6 +172,8 @@ def sidebar() -> tuple[dict[str, int], str, int, list[str]]:
 
     with st.sidebar.expander("How the score works"):
         st.markdown(HOW_IT_WORKS)
+    with st.sidebar.expander("Data sources"):
+        st.markdown(DATA_CREDITS)
 
     weights = {
         "crimes_per_1000": safety,
@@ -285,6 +306,7 @@ def main() -> None:
         "(the > arrow, top left, on a phone)."
     )
 
+    data_ready()
     weights, mode, radius, categories = sidebar()
     if sum(weights.values()) == 0:
         st.warning("Set at least one weight above zero to rank areas.")

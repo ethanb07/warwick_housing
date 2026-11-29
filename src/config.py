@@ -122,3 +122,24 @@ LISTING_URLS = {
     ),
     "Rightmove": "https://www.rightmove.co.uk/property-to-rent/{district}.html",
 }
+
+# Deployment: the app's two data files are published as assets on a GitHub
+# Release, because data is never committed. A deployed app with no local copy
+# downloads them on startup (src/data_files.py) and checks each SHA-256, so a
+# swapped or corrupted file is refused. After rebuilding the data, publish a
+# new release tag and update the tag and hashes here.
+DATA_RELEASE_TAG = "data-v1"
+DATA_RELEASE_URL = (
+    "https://github.com/ethanb07/warwick_housing/releases/download/"
+    f"{DATA_RELEASE_TAG}/"
+)
+DATA_RELEASE_FILES = {
+    "areas.geojson": (
+        AREAS_PATH,
+        "102c279395a5bd191d328577411dea83fefc7ef2b010384689058c9257de8f99",
+    ),
+    "osm_amenities.geojson": (
+        AMENITIES_CACHE_PATH,
+        "ab172136c008c3699ed76a2d4c5524717aa9004c3e70cf181eb2f2ad0b06c17a",
+    ),
+}
