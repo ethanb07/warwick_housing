@@ -89,3 +89,15 @@ def test_equal_weights_tie_when_features_trade_off(areas):
 def test_invalid_weights_raise(areas, weights):
     with pytest.raises((ValueError, KeyError)):
         weighted_score(normalise(areas, DIRECTIONS), weights)
+
+
+def test_config_makes_distance_more_sensitive_near_campus():
+    # With the configured log transform, moving from 1 km to 3 km changes the
+    # normalised distance more than moving from 11 km to 13 km.
+    from src.config import FEATURE_TRANSFORMS
+
+    dist = pd.DataFrame({"d": [1000.0, 3000.0, 11000.0, 13000.0]})
+    norm = normalise(
+        dist, {"d": "lower"}, {"d": FEATURE_TRANSFORMS["dist_to_campus_m"]}
+    )["d"]
+    assert norm[0] - norm[1] > 2 * (norm[2] - norm[3])

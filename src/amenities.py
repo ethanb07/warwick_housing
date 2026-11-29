@@ -8,6 +8,8 @@ import pandas as pd
 
 from src.config import (
     AMENITIES_CACHE_PATH,
+    AMENITY_DEFAULT_CATEGORIES,
+    AMENITY_MAX_RADIUS_M,
     AMENITY_RADIUS_M,
     AMENITY_TAGS,
     CRS_MAP,
@@ -46,13 +48,15 @@ def classify_amenities(
 
 def fetch_amenities(
     lsoas: gpd.GeoDataFrame,
-    radius_m: float = AMENITY_RADIUS_M,
+    radius_m: float = AMENITY_MAX_RADIUS_M,
     cache_path: Path = AMENITIES_CACHE_PATH,
 ) -> gpd.GeoDataFrame:
     """Download amenities covering the study area, using a cached copy if present.
 
     The query area is the study area grown by radius_m, so LSOAs near the
-    edge still count amenities just over the border.
+    edge still count amenities just over the border at any radius up to it.
+    Parks and other mapped outlines are reduced to their centroid, so a big
+    park counts only if its middle is within the radius.
     """
     if cache_path.exists():
         return gpd.read_file(cache_path)
@@ -69,7 +73,7 @@ def count_amenities(
     lsoas: gpd.GeoDataFrame,
     amenities: gpd.GeoDataFrame,
     radius_m: float = AMENITY_RADIUS_M,
-    categories: list[str] = list(AMENITY_TAGS),
+    categories: list[str] = AMENITY_DEFAULT_CATEGORIES,
 ) -> pd.DataFrame:
     """Return lsoa_code, n_<category> for each category, and amenity_count.
 
